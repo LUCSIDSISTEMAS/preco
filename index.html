@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Precificação por Markup</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .summary-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .markup-result {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        
+        .markup-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success);
+            margin: 0.5rem 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background-color: rgba(39, 174, 96, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        
+        .alert-danger {
+            background-color: rgba(231, 76, 60, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+        
+        .info-box {
+            background-color: #e8f4fd;
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .info-box p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close:hover {
+            color: var(--danger);
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .backup-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calculator"></i>
+                    <h1>Sistema de Precificação por Markup</h1>
+                </div>
+                <div class="user-info">
+                    <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard">Dashboard</div>
+            <div class="tab" data-tab="markup">Calcular Markup</div>
+            <div class="tab" data-tab="fixed-expenses">Despesas Fixas</div>
+            <div class="tab" data-tab="variable-expenses">Despesas Variáveis</div>
+            <div class="tab" data-tab="products">Produtos</div>
+            <div class="tab" data-tab="pricing">Precificação</div>
+            <div class="tab" data-tab="backup">Backup</div>
+        </div>
+
+        <!-- Tab: Dashboard -->
+        <div class="tab-content active" id="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Visão Geral do Negócio</h2>
+                </div>
+                <div class="grid">
+                    <div class="summary-card">
+                        <div class="summary-label">Total de Despesas Fixas Mensais</div>
+                        <div class="summary-value" id="dashboard-total-fixed">R$ 0,00</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Total de Despesas Variáveis</div>
+                        <div class="summary-value" id="dashboard-total-variable">0%</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-label">Total de Produtos Cadastrados</div>
+                        <div class="summary-value" id="dashboard-total-products">0</div>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <h3><i class="fas fa-info-circle"></i> Como Funciona o Cálculo de Markup</h3>
+                    <p>O markup é calculado com base na fórmula:</p>
+                    <p><strong>Markup = 100 / [100 - (Despesas Fixas % + Despesas Variáveis % + Lucro %)]</strong></p>
+                    <p>O sistema calcula automaticamente as porcentagens de despesas fixas com base no faturamento mensal estimado.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Calcular Markup -->
+        <div class="tab-content" id="markup">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Calculadora de Markup</h2>
+                </div>
+                <div class="info-box">
+                    <p><strong>Nota:</strong> As porcentagens de despesas fixas e variáveis são calculadas automaticamente com base nos dados que você inseriu nas abas correspondentes.</p>
+                </div>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="cost">Custo do Produto (R$)</label>
+                            <input type="number" id="cost" step="0.01" placeholder="Ex: 50.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="desired-profit">Margem de Lucro Desejada (%)</label>
+                            <input type="number" id="desired-profit" step="0.01" placeholder="Ex: 30">
+                        </div>
+                        <div class="form-group">
+                            <label for="estimated-revenue">Faturamento Mensal Estimado (R$)</label>
+                            <input type="number" id="estimated-revenue" step="0.01" placeholder="Ex: 10000.00" value="10000">
+                            <small>Usado para calcular a % das despesas fixas</small>
+                        </div>
+                        <button class="btn btn-primary" id="calculate-markup">Calcular Markup</button>
+                    </div>
+                    <div>
+                        <div class="markup-result">
+                            <h3>Resultado do Cálculo</h3>
+                            <div class="markup-value" id="markup-result">-</div>
+                            <p>Preço de Venda Sugerido: <strong id="suggested-price">R$ 0,00</strong></p>
+                            <p>Markup Multiplicador: <strong id="markup-multiplier">1.00x</strong></p>
+                            <p>Margem de Lucro Real: <strong id="real-profit">0%</strong></p>
+                            <p>Despesas Fixas Aplicadas: <strong id="applied-fixed">0%</strong></p>
+                            <p>Despesas Variáveis Aplicadas: <strong id="applied-variable">0%</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Despesas Fixas -->
+        <div class="tab-content" id="fixed-expenses">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Registro de Despesas Fixas</h2>
+                    <button class="btn btn-primary" id="add-fixed-expense">Nova Despesa</button>
+                </div>
+                <div class="info-box">
+                    <p>As despesas fixas são aquelas que não variam com o volume de vendas, como aluguel, salários, contas de luz, etc.</p>
+                    <p>O sistema calculará automaticamente a porcentagem que cada despesa representa em relação ao seu faturamento estimado.</p>
+                </div>
+                
+                <!-- Formulário de despesa fixa -->
+                <div id="fixed-expense-form" class="hidden">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="fixed-expense-name">Nome da Despesa</label>
+                            <input type="text" id="fixed-expense-name" placeholder="Ex: Aluguel">
+                        </div>
+                        <div class="form-group">
+                            <label for="fixed-expense-value">Valor Mensal (R$)</label>
+                            <input type="number" id="fixed-expense-value" step="0.01" placeholder="Ex: 1500.00">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="fixed-expense-description">Descrição (Opcional)</label>
+                        <input type="text" id="fixed-expense-description" placeholder="Ex: Aluguel da loja">
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-success" id="save-fixed-expense">Salvar</button>
+                        <button class="btn btn-danger" id="cancel-fixed-expense">Cancelar</button>
+                    </div>
+                    <hr>
+                </div>
+                
+                <div class="form-group">
+                    <label for="fixed-revenue">Faturamento Mensal Estimado para Cálculo (R$)</label>
+                    <input type="number" id="fixed-revenue" step="0.01" placeholder="Ex: 10000.00" value="10000">
+                </div>
+                
+                <table id="fixed-expenses-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Valor Mensal</th>
+                            <th>% sobre Faturamento</th>
+                            <th>Descrição</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fixed-expenses-list">
+                        <!-- Dados serão inseridos via JavaScript -->
+                    </tbody>
+                </table>
+                <div class="summary-card">
+                    <div class="summary-label">Total de Despesas Fixas Mensais</div>
+                    <div class="summary-value" id="total-fixed-expenses">R$ 0,00</div>
+                    <div class="summary-label">Percentual Total sobre Faturamento</div>
+                    <div class="summary-value" id="total-fixed-percent">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Despesas Variáveis -->
+        <div class="tab-content" id="variable-expenses">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Registro de Despesas Variáveis</h2>
+                    <button class="btn btn-primary" id="add-variable-expense">Nova Despesa</button>
+                </div>
+                <div class="info-box">
+                    <p>As despesas variáveis são aquelas que mudam de acordo com o volume de vendas, como comissões, impostos sobre vendas, embalagens, etc.</p>
+                    <p>Estas despesas são registradas diretamente em percentual, pois variam proporcionalmente às vendas.</p>
+                </div>
+                
+                <!-- Formulário de despesa variável -->
+                <div id="variable-expense-form" class="hidden">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="variable-expense-name">Nome da Despesa</label>
+                            <input type="text" id="variable-expense-name" placeholder="Ex: Comissão de Vendas">
+                        </div>
+                        <div class="form-group">
+                            <label for="variable-expense-percent">Percentual (%)</label>
+                            <input type="number" id="variable-expense-percent" step="0.01" placeholder="Ex: 5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="variable-expense-description">Descrição (Opcional)</label>
+                        <input type="text" id="variable-expense-description" placeholder="Ex: Comissão paga aos vendedores">
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-success" id="save-variable-expense">Salvar</button>
+                        <button class="btn btn-danger" id="cancel-variable-expense">Cancelar</button>
+                    </div>
+                    <hr>
+                </div>
+                
+                <table id="variable-expenses-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Percentual</th>
+                            <th>Descrição</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="variable-expenses-list">
+                        <!-- Dados serão inseridos via JavaScript -->
+                    </tbody>
+                </table>
+                <div class="summary-card">
+                    <div class="summary-label">Total de Despesas Variáveis</div>
+                    <div class="summary-value" id="total-variable-expenses">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Produtos -->
+        <div class="tab-content" id="products">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Registro de Produtos</h2>
+                    <button class="btn btn-primary" id="add-product">Novo Produto</button>
+                </div>
+                
+                <!-- Formulário de produto -->
+                <div id="product-form" class="hidden">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="product-name">Nome do Produto</label>
+                            <input type="text" id="product-name" placeholder="Ex: Camiseta Básica">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-cost">Custo (R$)</label>
+                            <input type="number" id="product-cost" step="0.01" placeholder="Ex: 25.00">
+                        </div>
+                    </div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="product-category">Categoria</label>
+                            <input type="text" id="product-category" placeholder="Ex: Vestuário">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-supplier">Fornecedor</label>
+                            <input type="text" id="product-supplier" placeholder="Ex: Fornecedor ABC">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">Descrição (Opcional)</label>
+                        <textarea id="product-description" rows="3" placeholder="Descrição do produto"></textarea>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-success" id="save-product">Salvar</button>
+                        <button class="btn btn-danger" id="cancel-product">Cancelar</button>
+                    </div>
+                    <hr>
+                </div>
+                
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Custo</th>
+                            <th>Categoria</th>
+                            <th>Fornecedor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-list">
+                        <!-- Dados serão inseridos via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Precificação -->
+        <div class="tab-content" id="pricing">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Precificação de Produtos</h2>
+                </div>
+                <div class="info-box">
+                    <p>Nesta seção, você pode calcular o preço de venda dos seus produtos usando o markup calculado automaticamente com base nas suas despesas.</p>
+                </div>
+                <div class="grid">
+                    <div>
+                        <div class="form-group">
+                            <label for="select-product">Selecionar Produto</label>
+                            <select id="select-product">
+                                <option value="">Selecione um produto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pricing-desired-profit">Margem de Lucro Desejada (%)</label>
+                            <input type="number" id="pricing-desired-profit" step="0.01" placeholder="Ex: 30">
+                        </div>
+                        <div class="form-group">
+                            <label for="pricing-revenue">Faturamento Mensal Estimado (R$)</label>
+                            <input type="number" id="pricing-revenue" step="0.01" placeholder="Ex: 10000.00" value="10000">
+                        </div>
+                        <button class="btn btn-primary" id="calculate-pricing">Calcular Preço</button>
+                        <button class="btn btn-warning" id="apply-all-pricing">Precificar Todos os Produtos</button>
+                    </div>
+                    <div>
+                        <div class="markup-result">
+                            <h3>Resultado da Precificação</h3>
+                            <div class="markup-value" id="pricing-result">-</div>
+                            <p>Preço de Venda: <strong id="final-price">R$ 0,00</strong></p>
+                            <p>Markup Aplicado: <strong id="applied-markup">1.00x</strong></p>
+                            <p>Margem de Lucro: <strong id="final-profit">0%</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <table id="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Custo</th>
+                            <th>Preço de Venda</th>
+                            <th>Markup</th>
+                            <th>Margem</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pricing-list">
+                        <!-- Dados serão inseridos via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Backup -->
+        <div class="tab-content" id="backup">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Backup de Dados</h2>
+                </div>
+                <div class="info-box">
+                    <p>Seus dados são armazenados localmente no navegador. Use as opções abaixo para fazer backup e restaurar seus dados em qualquer dispositivo.</p>
+                </div>
+                
+                <div class="backup-actions">
+                    <button class="btn btn-success" id="export-data">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                    <button class="btn btn-primary" id="import-data">
+                        <i class="fas fa-upload"></i> Importar Dados
+                    </button>
+                    <button class="btn btn-danger" id="clear-data">
+                        <i class="fas fa-trash"></i> Limpar Todos os Dados
+                    </button>
+                </div>
+                
+                <input type="file" id="file-input" accept=".json" style="display: none;">
+                
+                <div class="grid">
+                    <div>
+                        <h3>Status dos Dados</h3>
+                        <div class="markup-result">
+                            <p>Despesas Fixas: <strong id="backup-fixed">0</strong> registros</p>
+                            <p>Despesas Variáveis: <strong id="backup-variable">0</strong> registros</p>
+                            <p>Produtos: <strong id="backup-products">0</strong> registros</p>
+                            <p>Histórico de Precificação: <strong id="backup-pricing">0</strong> registros</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3>Como Usar</h3>
+                        <div class="info-box">
+                            <p><strong>Exportar:</strong> Salve um arquivo JSON com todos os seus dados</p>
+                            <p><strong>Importar:</strong> Carregue um arquivo JSON anteriormente exportado</p>
+                            <p><strong>Limpar:</strong> Apaga todos os dados localmente (cuidado!)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de exemplo
+        let fixedExpenses = [];
+        let variableExpenses = [];
+        let products = [];
+        let pricingHistory = [];
+
+        // Elementos DOM
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Funções para gerenciar abas
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Remover classe active de todas as abas e conteúdos
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+                
+                // Adicionar classe active à aba e conteúdo selecionados
+                tab.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            setupEventListeners();
+            updateUI();
+            updateCurrentDate();
+        });
+
+        // Carregar dados do localStorage
+        function loadData() {
+            const savedFixedExpenses = localStorage.getItem('fixedExpenses');
+            const savedVariableExpenses = localStorage.getItem('variableExpenses');
+            const savedProducts = localStorage.getItem('products');
+            const savedPricingHistory = localStorage.getItem('pricingHistory');
+
+            if (savedFixedExpenses) fixedExpenses = JSON.parse(savedFixedExpenses);
+            if (savedVariableExpenses) variableExpenses = JSON.parse(savedVariableExpenses);
+            if (savedProducts) products = JSON.parse(savedProducts);
+            if (savedPricingHistory) pricingHistory = JSON.parse(savedPricingHistory);
+            
+            console.log('Dados carregados:', {
+                fixedExpenses,
+                variableExpenses,
+                products,
+                pricingHistory
+            });
+        }
+
+        // Salvar dados no localStorage
+        function saveData() {
+            localStorage.setItem('fixedExpenses', JSON.stringify(fixedExpenses));
+            localStorage.setItem('variableExpenses', JSON.stringify(variableExpenses));
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('pricingHistory', JSON.stringify(pricingHistory));
+            
+            console.log('Dados salvos:', {
+                fixedExpenses,
+                variableExpenses,
+                products,
+                pricingHistory
+            });
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Calcular markup
+            document.getElementById('calculate-markup').addEventListener('click', calculateMarkup);
+            
+            // Despesas fixas
+            document.getElementById('add-fixed-expense').addEventListener('click', showFixedExpenseForm);
+            document.getElementById('save-fixed-expense').addEventListener('click', saveFixedExpense);
+            document.getElementById('cancel-fixed-expense').addEventListener('click', hideFixedExpenseForm);
+            document.getElementById('fixed-revenue').addEventListener('input', updateFixedExpensesList);
+            
+            // Despesas variáveis
+            document.getElementById('add-variable-expense').addEventListener('click', showVariableExpenseForm);
+            document.getElementById('save-variable-expense').addEventListener('click', saveVariableExpense);
+            document.getElementById('cancel-variable-expense').addEventListener('click', hideVariableExpenseForm);
+            
+            // Produtos
+            document.getElementById('add-product').addEventListener('click', showProductForm);
+            document.getElementById('save-product').addEventListener('click', saveProduct);
+            document.getElementById('cancel-product').addEventListener('click', hideProductForm);
+            
+            // Precificação
+            document.getElementById('calculate-pricing').addEventListener('click', calculatePricing);
+            document.getElementById('apply-all-pricing').addEventListener('click', applyAllPricing);
+            
+            // Backup
+            document.getElementById('export-data').addEventListener('click', exportData);
+            document.getElementById('import-data').addEventListener('click', () => document.getElementById('file-input').click());
+            document.getElementById('file-input').addEventListener('change', importData);
+            document.getElementById('clear-data').addEventListener('click', clearAllData);
+        }
+
+        // Atualizar a interface do usuário
+        function updateUI() {
+            updateFixedExpensesList();
+            updateVariableExpensesList();
+            updateProductsList();
+            updatePricingList();
+            updateProductSelect();
+            updateDashboard();
+            updateBackupStatus();
+        }
+
+        // Atualizar data atual
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('pt-BR', options);
+        }
+
+        // ========== DESPESAS FIXAS ==========
+
+        // Mostrar formulário de despesa fixa
+        function showFixedExpenseForm() {
+            document.getElementById('fixed-expense-form').classList.remove('hidden');
+        }
+
+        // Ocultar formulário de despesa fixa
+        function hideFixedExpenseForm() {
+            document.getElementById('fixed-expense-form').classList.add('hidden');
+            document.getElementById('fixed-expense-name').value = '';
+            document.getElementById('fixed-expense-value').value = '';
+            document.getElementById('fixed-expense-description').value = '';
+        }
+
+        // Salvar despesa fixa
+        function saveFixedExpense() {
+            const name = document.getElementById('fixed-expense-name').value;
+            const value = parseFloat(document.getElementById('fixed-expense-value').value);
+            const description = document.getElementById('fixed-expense-description').value;
+            
+            if (!name || isNaN(value)) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+            
+            fixedExpenses.push({
+                id: Date.now(),
+                name,
+                value,
+                description
+            });
+            
+            saveData();
+            updateUI();
+            hideFixedExpenseForm();
+            
+            alert('Despesa fixa salva com sucesso!');
+        }
+
+        // Atualizar lista de despesas fixas
+        function updateFixedExpensesList() {
+            const list = document.getElementById('fixed-expenses-list');
+            list.innerHTML = '';
+            
+            let total = 0;
+            const estimatedRevenue = parseFloat(document.getElementById('fixed-revenue').value) || 0;
+            
+            fixedExpenses.forEach(expense => {
+                total += expense.value;
+                const percent = estimatedRevenue > 0 ? (expense.value / estimatedRevenue) * 100 : 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${expense.name}</td>
+                    <td>R$ ${expense.value.toFixed(2)}</td>
+                    <td>${percent.toFixed(2)}%</td>
+                    <td>${expense.description || '-'}</td>
+                    <td class="actions">
+                        <button class="btn btn-danger btn-sm" onclick="deleteFixedExpense(${expense.id})">Excluir</button>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+            
+            const totalPercent = estimatedRevenue > 0 ? (total / estimatedRevenue) * 100 : 0;
+            
+            document.getElementById('total-fixed-expenses').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('total-fixed-percent').textContent = `${totalPercent.toFixed(2)}%`;
+        }
+
+        // Excluir despesa fixa
+        function deleteFixedExpense(id) {
+            if (confirm('Tem certeza que deseja excluir esta despesa?')) {
+                fixedExpenses = fixedExpenses.filter(expense => expense.id !== id);
+                saveData();
+                updateUI();
+            }
+        }
+
+        // ========== DESPESAS VARIÁVEIS ==========
+
+        // Mostrar formulário de despesa variável
+        function showVariableExpenseForm() {
+            document.getElementById('variable-expense-form').classList.remove('hidden');
+        }
+
+        // Ocultar formulário de despesa variável
+        function hideVariableExpenseForm() {
+            document.getElementById('variable-expense-form').classList.add('hidden');
+            document.getElementById('variable-expense-name').value = '';
+            document.getElementById('variable-expense-percent').value = '';
+            document.getElementById('variable-expense-description').value = '';
+        }
+
+        // Salvar despesa variável
+        function saveVariableExpense() {
+            const name = document.getElementById('variable-expense-name').value;
+            const percent = parseFloat(document.getElementById('variable-expense-percent').value);
+            const description = document.getElementById('variable-expense-description').value;
+            
+            if (!name || isNaN(percent)) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+            
+            variableExpenses.push({
+                id: Date.now(),
+                name,
+                percent,
+                description
+            });
+            
+            saveData();
+            updateUI();
+            hideVariableExpenseForm();
+            
+            alert('Despesa variável salva com sucesso!');
+        }
+
+        // Atualizar lista de despesas variáveis
+        function updateVariableExpensesList() {
+            const list = document.getElementById('variable-expenses-list');
+            list.innerHTML = '';
+            
+            let total = 0;
+            
+            variableExpenses.forEach(expense => {
+                total += expense.percent;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${expense.name}</td>
+                    <td>${expense.percent.toFixed(2)}%</td>
+                    <td>${expense.description || '-'}</td>
+                    <td class="actions">
+                        <button class="btn btn-danger btn-sm" onclick="deleteVariableExpense(${expense.id})">Excluir</button>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+            
+            document.getElementById('total-variable-expenses').textContent = `${total.toFixed(2)}%`;
+        }
+
+        // Excluir despesa variável
+        function deleteVariableExpense(id) {
+            if (confirm('Tem certeza que deseja excluir esta despesa?')) {
+                variableExpenses = variableExpenses.filter(expense => expense.id !== id);
+                saveData();
+                updateUI();
+            }
+        }
+
+        // ========== PRODUTOS ==========
+
+        // Mostrar formulário de produto
+        function showProductForm() {
+            document.getElementById('product-form').classList.remove('hidden');
+        }
+
+        // Ocultar formulário de produto
+        function hideProductForm() {
+            document.getElementById('product-form').classList.add('hidden');
+            document.getElementById('product-name').value = '';
+            document.getElementById('product-cost').value = '';
+            document.getElementById('product-category').value = '';
+            document.getElementById('product-supplier').value = '';
+            document.getElementById('product-description').value = '';
+        }
+
+        // Salvar produto
+        function saveProduct() {
+            const name = document.getElementById('product-name').value;
+            const cost = parseFloat(document.getElementById('product-cost').value);
+            const category = document.getElementById('product-category').value;
+            const supplier = document.getElementById('product-supplier').value;
+            const description = document.getElementById('product-description').value;
+            
+            if (!name || isNaN(cost) || !category || !supplier) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+            
+            products.push({
+                id: Date.now(),
+                name,
+                cost,
+                category,
+                supplier,
+                description
+            });
+            
+            saveData();
+            updateUI();
+            hideProductForm();
+            
+            alert('Produto salvo com sucesso!');
+        }
+
+        // Atualizar lista de produtos
+        function updateProductsList() {
+            const list = document.getElementById('products-list');
+            list.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>R$ ${product.cost.toFixed(2)}</td>
+                    <td>${product.category}</td>
+                    <td>${product.supplier}</td>
+                    <td class="actions">
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">Excluir</button>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // Excluir produto
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                products = products.filter(product => product.id !== id);
+                saveData();
+                updateUI();
+            }
+        }
+
+        // Atualizar seletor de produtos
+        function updateProductSelect() {
+            const select = document.getElementById('select-product');
+            select.innerHTML = '<option value="">Selecione um produto</option>';
+            
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = `${product.name} - R$ ${product.cost.toFixed(2)}`;
+                select.appendChild(option);
+            });
+        }
+
+        // ========== CALCULADORA DE MARKUP ==========
+
+        // Calcular markup
+        function calculateMarkup() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const desiredProfit = parseFloat(document.getElementById('desired-profit').value) || 0;
+            const estimatedRevenue = parseFloat(document.getElementById('estimated-revenue').value) || 0;
+            
+            // Calcular porcentagem de despesas fixas
+            const totalFixedExpenses = fixedExpenses.reduce((sum, expense) => sum + expense.value, 0);
+            const fixedExpensesPercent = estimatedRevenue > 0 ? (totalFixedExpenses / estimatedRevenue) * 100 : 0;
+            
+            // Calcular porcentagem de despesas variáveis
+            const totalVariableExpenses = variableExpenses.reduce((sum, expense) => sum + expense.percent, 0);
+            
+            const totalExpensesPercent = fixedExpensesPercent + totalVariableExpenses;
+            const markupMultiplier = 100 / (100 - (totalExpensesPercent + desiredProfit));
+            const suggestedPrice = cost * markupMultiplier;
+            const realProfit = ((suggestedPrice - cost - (suggestedPrice * totalExpensesPercent / 100)) / suggestedPrice) * 100;
+            
+            document.getElementById('markup-result').textContent = `${markupMultiplier.toFixed(2)}x`;
+            document.getElementById('suggested-price').textContent = `R$ ${suggestedPrice.toFixed(2)}`;
+            document.getElementById('markup-multiplier').textContent = `${markupMultiplier.toFixed(2)}x`;
+            document.getElementById('real-profit').textContent = `${realProfit.toFixed(2)}%`;
+            document.getElementById('applied-fixed').textContent = `${fixedExpensesPercent.toFixed(2)}%`;
+            document.getElementById('applied-variable').textContent = `${totalVariableExpenses.toFixed(2)}%`;
+        }
+
+        // ========== PRECIFICAÇÃO ==========
+
+        // Calcular precificação
+        function calculatePricing() {
+            const productId = parseInt(document.getElementById('select-product').value);
+            const desiredProfit = parseFloat(document.getElementById('pricing-desired-profit').value) || 0;
+            const estimatedRevenue = parseFloat(document.getElementById('pricing-revenue').value) || 0;
+            
+            if (!productId) {
+                alert('Por favor, selecione um produto.');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // Calcular porcentagem de despesas fixas
+            const totalFixedExpenses = fixedExpenses.reduce((sum, expense) => sum + expense.value, 0);
+            const fixedExpensesPercent = estimatedRevenue > 0 ? (totalFixedExpenses / estimatedRevenue) * 100 : 0;
+            
+            // Calcular porcentagem de despesas variáveis
+            const totalVariableExpenses = variableExpenses.reduce((sum, expense) => sum + expense.percent, 0);
+            
+            // Calcular markup
+            const markupMultiplier = 100 / (100 - (fixedExpensesPercent + totalVariableExpenses + desiredProfit));
+            const sellingPrice = product.cost * markupMultiplier;
+            const finalProfit = ((sellingPrice - product.cost) / sellingPrice) * 100;
+            
+            // Adicionar ao histórico de precificação
+            pricingHistory.push({
+                id: Date.now(),
+                productId,
+                productName: product.name,
+                cost: product.cost,
+                sellingPrice,
+                markup: markupMultiplier,
+                profit: finalProfit,
+                date: new Date().toLocaleDateString('pt-BR')
+            });
+            
+            saveData();
+            updateUI();
+            
+            // Exibir resultado
+            document.getElementById('pricing-result').textContent = `${markupMultiplier.toFixed(2)}x`;
+            document.getElementById('final-price').textContent = `R$ ${sellingPrice.toFixed(2)}`;
+            document.getElementById('applied-markup').textContent = `${markupMultiplier.toFixed(2)}x`;
+            document.getElementById('final-profit').textContent = `${finalProfit.toFixed(2)}%`;
+            
+            alert('Precificação calculada com sucesso!');
+        }
+
+        // Precificar todos os produtos
+        function applyAllPricing() {
+            const desiredProfit = parseFloat(document.getElementById('pricing-desired-profit').value) || 0;
+            const estimatedRevenue = parseFloat(document.getElementById('pricing-revenue').value) || 0;
+            
+            if (products.length === 0) {
+                alert('Não há produtos cadastrados para precificar.');
+                return;
+            }
+            
+            // Calcular porcentagem de despesas fixas
+            const totalFixedExpenses = fixedExpenses.reduce((sum, expense) => sum + expense.value, 0);
+            const fixedExpensesPercent = estimatedRevenue > 0 ? (totalFixedExpenses / estimatedRevenue) * 100 : 0;
+            
+            // Calcular porcentagem de despesas variáveis
+            const totalVariableExpenses = variableExpenses.reduce((sum, expense) => sum + expense.percent, 0);
+            
+            // Calcular markup
+            const markupMultiplier = 100 / (100 - (fixedExpensesPercent + totalVariableExpenses + desiredProfit));
+            
+            // Precificar cada produto
+            products.forEach(product => {
+                const sellingPrice = product.cost * markupMultiplier;
+                const finalProfit = ((sellingPrice - product.cost) / sellingPrice) * 100;
+                
+                pricingHistory.push({
+                    id: Date.now() + product.id, // Para garantir IDs únicos
+                    productId: product.id,
+                    productName: product.name,
+                    cost: product.cost,
+                    sellingPrice,
+                    markup: markupMultiplier,
+                    profit: finalProfit,
+                    date: new Date().toLocaleDateString('pt-BR')
+                });
+            });
+            
+            saveData();
+            updateUI();
+            
+            alert(`Todos os ${products.length} produtos foram precificados com sucesso!`);
+        }
+
+        // Atualizar lista de precificação
+        function updatePricingList() {
+            const list = document.getElementById('pricing-list');
+            list.innerHTML = '';
+            
+            // Mostrar apenas os últimos 20 registros
+            pricingHistory.slice(-20).reverse().forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.productName}</td>
+                    <td>R$ ${item.cost.toFixed(2)}</td>
+                    <td>R$ ${item.sellingPrice.toFixed(2)}</td>
+                    <td>${item.markup.toFixed(2)}x</td>
+                    <td>${item.profit.toFixed(2)}%</td>
+                    <td>${item.date}</td>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // ========== DASHBOARD ==========
+
+        // Atualizar dashboard
+        function updateDashboard() {
+            const totalFixedExpenses = fixedExpenses.reduce((sum, expense) => sum + expense.value, 0);
+            const totalVariableExpenses = variableExpenses.reduce((sum, expense) => sum + expense.percent, 0);
+            
+            document.getElementById('dashboard-total-fixed').textContent = `R$ ${totalFixedExpenses.toFixed(2)}`;
+            document.getElementById('dashboard-total-variable').textContent = `${totalVariableExpenses.toFixed(2)}%`;
+            document.getElementById('dashboard-total-products').textContent = products.length;
+        }
+
+        // ========== BACKUP ==========
+
+        // Exportar dados
+        function exportData() {
+            const data = {
+                fixedExpenses,
+                variableExpenses,
+                products,
+                pricingHistory,
+                exportDate: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `backup-precificacao-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            alert('Dados exportados com sucesso!');
+        }
+
+        // Importar dados
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // Validar estrutura do arquivo
+                    if (!data.fixedExpenses || !data.variableExpenses || !data.products || !data.pricingHistory) {
+                        throw new Error('Formato de arquivo inválido');
+                    }
+                    
+                    if (confirm('Isso substituirá todos os dados atuais. Continuar?')) {
+                        fixedExpenses = data.fixedExpenses;
+                        variableExpenses = data.variableExpenses;
+                        products = data.products;
+                        pricingHistory = data.pricingHistory;
+                        
+                        saveData();
+                        updateUI();
+                        alert('Dados importados com sucesso!');
+                    }
+                } catch (error) {
+                    console.error('Erro ao importar dados:', error);
+                    alert('Erro ao importar dados. Verifique se o arquivo é válido.');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Limpar input de arquivo
+            event.target.value = '';
+        }
+
+        // Limpar todos os dados
+        function clearAllData() {
+            if (confirm('ATENÇÃO: Isso irá apagar TODOS os seus dados. Esta ação não pode ser desfeita. Continuar?')) {
+                fixedExpenses = [];
+                variableExpenses = [];
+                products = [];
+                pricingHistory = [];
+                
+                saveData();
+                updateUI();
+                alert('Todos os dados foram apagados.');
+            }
+        }
+
+        // Atualizar status do backup
+        function updateBackupStatus() {
+            document.getElementById('backup-fixed').textContent = fixedExpenses.length;
+            document.getElementById('backup-variable').textContent = variableExpenses.length;
+            document.getElementById('backup-products').textContent = products.length;
+            document.getElementById('backup-pricing').textContent = pricingHistory.length;
+        }
+    </script>
+</body>
+</html>
